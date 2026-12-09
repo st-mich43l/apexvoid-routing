@@ -18,7 +18,7 @@ the shared `routing` Docker network.
 
 | Host | Path | Upstream |
 |---|---|---|
-| `apexvoid.net` | `/` | none: `404` (bare domain serves nothing; kept on the certificate) |
+| `apexvoid.net` | `/` | `apexvoid-web:8080` (official static website) |
 | `fate.apexvoid.net` / `void-occult.localhost` | `/` | `apexvoid-occult-frontend:80` |
 | `fate.apexvoid.net` / `void-occult.localhost` | `/api/*` | `apexvoid-occult-backend:8000` |
 | `fate.apexvoid.net` / `void-occult.localhost` | `/health` | `apexvoid-occult-backend:8000` |
@@ -102,6 +102,48 @@ cd deployment-template
 docker compose -f docker-compose.yml -f docker-compose.prod.yml \
   up -d --force-recreate
 ```
+
+## Official website integration
+
+The apex route forwards to `apexvoid-web:8080` on the shared routing network.
+The website is a separate deployment: start it **before activating this route**,
+with `apexvoid-web` as a network alias. Do not publish its container port on the
+host; the router is the public entry point. The router resolves the upstream at
+request time, but returns 502 while it is unavailable. Existing product hosts
+and the router's `/_routing/health` endpoint are independent of the website.
+
+The website image must be built with production metadata at build time:
+
+```bash
+# From an approved checkout of apexvoid-web; use the exact approved revision.
+docker build --build-arg SITE_ENV=production \
+  --build-arg SITE_URL=https://apexvoid.net -t apexvoid-web:release .
+```
+
+For a local integration check, `tests/smoke-apex-site.sh apexvoid-web:release`
+starts isolated containers and checks HTTP, TLS, redirects, ACME and 404s. It
+does not deploy anything. It requires Docker, curl and OpenSSL.
+
+For deployment, [the example Compose file](examples/apexvoid-web.compose.yml)
+attaches the website to the external network named by `ROUTING_NETWORK`
+(normally `routing`) with alias `apexvoid-web`; it does not publish a port. Set
+`APEXVOID_WEB_IMAGE` to the approved production image (preferably a digest),
+then run it from the deployment host or translate this configuration into the
+website's Ansible deployment. The routing network must already exist.
+
+```bash
+export APEXVOID_WEB_IMAGE=apexvoid-web:release
+docker compose -f examples/apexvoid-web.compose.yml up -d
+```
+
+The internal port is 8080. Do not use the website development compose file's
+published `8080:8080` mapping in production. Deploy and health-check the
+website first, then roll out the routing change.
+Before release, verify the production build's canonical URL, `robots.txt` and
+sitemap, and confirm DNS and the existing certificate for `apexvoid.net`.
+After rollout, verify the homepage, `/products/`, a missing path (HTTP 404),
+`/_routing/health`, and HTTPS redirection. If the site is unavailable, restore
+the previous routing configuration; do not change the other product routes.
 
 ## HTTPS bootstrap
 

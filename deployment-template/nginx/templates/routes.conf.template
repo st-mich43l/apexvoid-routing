@@ -23,12 +23,15 @@ server {
   }
 }
 
-# The bare apex domain serves nothing. It stays on the certificate (it is the
-# cert's primary name), so it still answers ACME challenges and the health probe.
+# The official website uses the existing apex hostname and certificate.
 server {
   include /etc/nginx/includes/request-protection.conf;
   listen 80;
   server_name ${VOID_OCCULT_HOST};
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
   location ^~ /.well-known/acme-challenge/ {
     root /var/www/certbot;
@@ -36,15 +39,7 @@ server {
     try_files $uri =404;
   }
 
-  location = /_routing/health {
-    access_log off;
-    default_type text/plain;
-    return 200 "ok\n";
-  }
-
-  location / {
-    return 404;
-  }
+  include /etc/nginx/includes/apexvoid-web-routes.conf;
 }
 
 server {

@@ -1,0 +1,15 @@
+# Deploy independently from central-routing. Set APEXVOID_WEB_IMAGE to an
+# approved production-built image, preferably pinned by digest.
+services:
+  web:
+    image: ${APEXVOID_WEB_IMAGE:?Set APEXVOID_WEB_IMAGE to an approved website image}
+    restart: unless-stopped
+    networks:
+      routing:
+        aliases:
+          - apexvoid-web
+
+networks:
+  routing:
+    name: ${ROUTING_NETWORK:-routing}
+    external: true
