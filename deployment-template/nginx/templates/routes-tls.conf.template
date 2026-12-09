@@ -47,8 +47,7 @@ server {
   include /etc/nginx/includes/void-occult-routes.conf;
 }
 
-# The bare apex domain serves nothing. It keeps TLS (it is the certificate's
-# primary name and is in Ansible's TLS health check) but every path is a 404.
+# The official website uses the existing apex hostname and certificate.
 server {
   include /etc/nginx/includes/request-protection.conf;
   listen 443 ssl;
@@ -63,18 +62,10 @@ server {
 
   add_header Strict-Transport-Security "max-age=31536000" always;
   add_header X-Content-Type-Options "nosniff" always;
-  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header X-Frame-Options "DENY" always;
   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
-  location = /_routing/health {
-    access_log off;
-    default_type text/plain;
-    return 200 "ok\n";
-  }
-
-  location / {
-    return 404;
-  }
+  include /etc/nginx/includes/apexvoid-web-routes.conf;
 }
 
 server {
