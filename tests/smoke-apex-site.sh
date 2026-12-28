@@ -24,10 +24,11 @@ docker run -d --name "$site" --network "$network" --network-alias apexvoid-web "
 start_router() {
   template=$1
   docker run -d --name "$router" --network "$network" -p 127.0.0.1::80 -p 127.0.0.1::443 \
-    -e 'NGINX_ENVSUBST_FILTER=^(VOID_OCCULT_HOST|VOID_OCCULT_LOCAL_HOST|FATE_HOST|TRADING_HOST|LEDGER_HOST|PHOTOBOOTH_HOST|VOID_OCCULT_CERT_NAME)$' \
+    -e 'NGINX_ENVSUBST_FILTER=^(VOID_OCCULT_HOST|VOID_OCCULT_LOCAL_HOST|FATE_HOST|TRADING_HOST|LEDGER_HOST|PHOTOBOOTH_HOST|REFAULT_HOST|VOID_OCCULT_CERT_NAME)$' \
     -e VOID_OCCULT_HOST=apexvoid.net -e VOID_OCCULT_LOCAL_HOST=void-occult.localhost \
     -e FATE_HOST=fate.apexvoid.net -e TRADING_HOST=trading.apexvoid.net \
     -e LEDGER_HOST=ledger.apexvoid.net -e PHOTOBOOTH_HOST=photobooth.apexvoid.net \
+    -e REFAULT_HOST=refaultlab.apexvoid.net \
     -e VOID_OCCULT_CERT_NAME=apexvoid.net \
     -v "$root/deployment-template/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
     -v "$root/deployment-template/nginx/includes:/etc/nginx/includes:ro" \

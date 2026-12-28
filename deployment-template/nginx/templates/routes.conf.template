@@ -97,3 +97,21 @@ server {
 
   include /etc/nginx/includes/apexvoid-photobooth-routes.conf;
 }
+
+server {
+  include /etc/nginx/includes/request-protection.conf;
+  listen 80;
+  server_name ${REFAULT_HOST};
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+  location ^~ /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+    default_type text/plain;
+    try_files $uri =404;
+  }
+
+  include /etc/nginx/includes/apexvoid-refault-routes.conf;
+}
