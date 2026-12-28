@@ -27,6 +27,7 @@ the shared `routing` Docker network.
 | `ledger.apexvoid.net` | `/api/*` | `apexvoid-ledger-backend:4000` |
 | `photobooth.apexvoid.net` | `/` | `apexvoid-photobooth-webpage:80` (static product website) |
 | `photobooth.apexvoid.net` | `/downloads/` | `apexvoid-photobooth-webpage:80` (release files; streamed, not spooled to router disk) |
+| `refaultlab.apexvoid.net` | `/` | `apexvoid-refault-web:8080` (static website) |
 | any configured host | `/_routing/health` | Nginx health response |
 
 The trading bot (`apexvoid-trading-bot`) is intentionally absent from the HTTP
@@ -90,6 +91,7 @@ For local dev only, copy `.env.example` to `.env` and change:
 - `TRADING_HOST`: public hostname for the trading knowledge base.
 - `LEDGER_HOST`: public hostname for the personal loan dashboard.
 - `PHOTOBOOTH_HOST`: public hostname for the ApexVoid Photobooth product website.
+- `REFAULT_HOST`: public hostname for the Refault website.
 - `VOID_OCCULT_CERT_NAME`: Let's Encrypt certificate directory name, normally
   identical to the public hostname.
 - `CERTBOT_ADDITIONAL_DOMAINS`: space-separated names added to the shared TLS
@@ -159,6 +161,7 @@ docker compose run --rm certbot certonly \
   --domain trading.apexvoid.net \
   --domain ledger.apexvoid.net \
   --domain photobooth.apexvoid.net \
+  --domain refaultlab.apexvoid.net \
   --agree-tos --register-unsafely-without-email
 
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
