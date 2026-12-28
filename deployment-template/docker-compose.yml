@@ -1,6 +1,8 @@
 services:
   nginx:
-    image: nginx:alpine
+    # Pinned: a deploy keeps an image the host already has, so a floating tag never
+    # moves. Bump it for nginx security releases.
+    image: nginx:1.31.11-alpine
     container_name: central-routing
     restart: unless-stopped
     ports:

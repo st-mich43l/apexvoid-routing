@@ -34,7 +34,7 @@ start_router() {
     -v "$root/deployment-template/nginx/includes:/etc/nginx/includes:ro" \
     -v "$root/deployment-template/nginx/templates/$template:/etc/nginx/templates/routes.conf.template:ro" \
     -v "$tmp/certbot/www:/var/www/certbot:ro" \
-    -v "$tmp/certbot/conf:/etc/letsencrypt:ro" nginx:alpine >/dev/null
+    -v "$tmp/certbot/conf:/etc/letsencrypt:ro" nginx:1.31.11-alpine >/dev/null
   http_port=$(docker port "$router" 80/tcp | sed 's/.*://')
   https_port=$(docker port "$router" 443/tcp | sed 's/.*://')
   i=0
